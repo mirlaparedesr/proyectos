@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Prueba Técnica Backend (Node.js) y Frontend (React.js)
 
 ## Instrucciones generales
@@ -62,3 +63,6 @@ Esto nos permitirá identificar tu trabajo.
 Recuerda que la implementación de headers de seguridad y CORS son requisitos adicionales que se te solicitan para evaluar tus habilidades más allá de los comentarios "TODO".
 
 ¡Buena suerte con la prueba técnica! Esperamos ver tus soluciones.
+=======
+# proyectos
+>>>>>>> 53d01a1e2a2c3146db503bca7fd016df497c7cd6
