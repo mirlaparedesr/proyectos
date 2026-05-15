@@ -1,0 +1,21 @@
+CREATE DATABASE IF NOT EXISTS reservas;
+USE reservas;
+
+CREATE TABLE IF NOT EXISTS events (
+  id VARCHAR(36) PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  date VARCHAR(255) NOT NULL,
+  price INT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS reserves (
+  id VARCHAR(36) PRIMARY KEY,
+  eventId VARCHAR(36) NOT NULL,
+  seats JSON NOT NULL,
+  FOREIGN KEY (eventId) REFERENCES events(id)
+);
+
+INSERT INTO events VALUES
+('1', 'Concierto Rock', '2026-06-15T20:00:00Z', 150),
+('2', 'Teatro Clásico', '2026-06-16T19:00:00Z', 120),
+('3', 'Comedia Stand-up', '2026-06-17T21:00:00Z', 100);

@@ -1,0 +1,170 @@
+### REST Client - Testing de Endpoints del Backend
+### Extensión requerida: REST Client
+### Para usar: Abre este archivo en VS Code y haz click en "Send Request" sobre cada endpoint
+
+### Variables 
+@baseUrl = http://localhost:3000
+@eventId = 1
+@reserveId = uuid-ejemplo-123
+@seatNumber = 1
+
+---
+
+### =====================================================
+### 1. GET / - Endpoint de Bienvenida
+### =====================================================
+### Descripción: Verifica que el servidor esté corriendo
+### Respuesta esperada: { message: "Welcome to the API" }
+### Status esperado: 200
+
+GET {{baseUrl}}/
+
+---
+
+### =====================================================
+### 2. GET /events - Obtener lista de todos los eventos
+### =====================================================
+### Descripción: Retorna todos los eventos disponibles
+### Respuesta esperada: Array de eventos con estructura:
+###   [
+###     { id, name, date, price },
+###     ...
+###   ]
+### Status esperado: 200
+
+GET {{baseUrl}}/events
+
+---
+
+### =====================================================
+### 3. GET /events/:id - Obtener un evento específico
+### =====================================================
+### Descripción: Retorna detalles de un evento y sus asientos reservados
+### Parámetro:
+###   - id: UUID del evento (obtén de GET /events)
+### Respuesta esperada:
+###   {
+###     id: string,
+###     name: string,
+###     date: string,
+###     price: number,
+###     reservedSeats: number[]
+###   }
+### Status esperado: 200 (o 404 si no existe)
+
+GET {{baseUrl}}/events/{{eventId}}
+
+---
+
+### =====================================================
+### 4. GET /events/:id/reserves - Obtener reservas de un evento
+### =====================================================
+### Descripción: Retorna todas las reservas realizadas para un evento específico
+### Parámetro:
+###   - id: UUID del evento
+### Respuesta esperada:
+###   [
+###     {
+###       id: string,
+###       eventId: string,
+###       seats: number[]
+###     },
+###     ...
+###   ]
+### Status esperado: 200
+
+GET {{baseUrl}}/events/{{eventId}}/reserves
+
+---
+
+### =====================================================
+### 5. GET /reserve/:id - Obtener una reserva específica
+### =====================================================
+### Descripción: Retorna detalles de una reserva junto con info del evento
+### Parámetro:
+###   - id: UUID de la reserva (obtenida de POST /reserve)
+### Respuesta esperada:
+###   {
+###     id: string,
+###     seats: number[],
+###     event: {
+###       id: string,
+###       name: string,
+###       date: string
+###     }
+###   }
+### Status esperado: 200 (o 404 si no existe)
+
+GET {{baseUrl}}/reserve/{{reserveId}}
+
+---
+
+### =====================================================
+### 6. POST /reserve - Crear una nueva reserva
+### =====================================================
+### Descripción: Crea una nueva reserva para asientos específicos
+### Headers requeridos:
+###   - Content-Type: application/json
+### Body requerido:
+###   {
+###     "eventId": "uuid-del-evento",
+###     "seats": [1, 2, 3]
+###   }
+### Validaciones:
+###   - eventId es obligatorio
+###   - seats debe ser un array no vacío
+###   - Los asientos no deben estar ya reservados
+###
+### Respuesta esperada (éxito):
+###   { "id": "uuid-generado" }
+### Status esperado: 201 (Created) o 400 (Error de validación)
+
+POST {{baseUrl}}/reserve
+Content-Type: application/json
+
+{
+  "eventId": "{{eventId}}",
+  "seats": [{{seatNumber}}]
+}
+
+---
+
+### =====================================================
+### EJEMPLOS DE TESTING - FLUJO COMPLETO
+### =====================================================
+
+### Paso 1: Primero, obtén la lista de eventos para copiar un ID real
+# GET {{baseUrl}}/events
+# Copia el "id" de un evento de la respuesta
+
+### Paso 2: Obtén detalles del evento (incluyendo asientos reservados)
+# GET {{baseUrl}}/events/PASTE-ID-HERE
+
+### Paso 3: Crea una reserva en ese evento (elige un asiento libre)
+# POST {{baseUrl}}/reserve
+# Actualiza el body con el eventId real y un número de asiento disponible
+
+### Paso 4: Obtén detalles de la reserva que creaste
+# GET {{baseUrl}}/reserve/PASTE-RESERVE-ID-FROM-STEP-3
+
+### Paso 5: Verifica que el asiento ahora aparece en la lista de reservas del evento
+# GET {{baseUrl}}/events/SAME-EVENT-ID/reserves
+
+---
+
+### =====================================================
+### NOTAS IMPORTANTES
+### =====================================================
+### 1. El servidor debe estar corriendo en puerto 3000
+###    Inicia: npm run dev (en la carpeta back-node)
+###
+### 2. Los UUIDs son generados automáticamente (no edites manualmente)
+###
+### 3. No puedes reservar asientos ya reservados
+###
+### 4. La base de datos MySQL debe estar corriendo (ver docker-compose.yml)
+###
+### 5. Para datos de prueba, accede a Adminer en http://localhost:8080
+###    - Server: db
+###    - Usuario: root
+###    - Contraseña: root
